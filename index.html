@@ -162,7 +162,27 @@ footer{border-top:1px solid var(--line)}
 footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-block:34px;font-size:14px;color:var(--mute)}
 footer .script{font-size:26px;color:var(--blue)}
 .mob{display:none}
-@media(max-width:600px){.mob{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:30;gap:10px}.mob a{flex:1;box-shadow:0 10px 30px rgba(0,0,0,.6)}.mob .ghost{background:var(--bg)}footer .wrap{padding-bottom:100px}}
+@media(max-width:600px){
+.mob{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(10,11,14,.94);backdrop-filter:blur(8px);border-top:1px solid var(--line);transform:translateY(110%);transition:transform .25s ease}
+.mob.on{transform:none}
+.mob a{flex:1 1 0;min-width:0;padding:0 12px}
+.mob .ghost{background:transparent}
+footer .wrap{padding-bottom:110px}
+.strip .wrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+.strip i{display:none}
+.days{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.day{padding:10px 0;border-radius:12px}
+.day span{font-size:12px}
+.day b{font-size:24px}
+.times{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.times .opt{font-size:15px;padding:0}
+.svc{padding:16px 18px}
+.cta .row{width:100%}
+.cta .row a{flex:1 1 100%}
+.map .card{flex-direction:column;align-items:flex-start;gap:4px}
+}
+.map .card a,.info .it a{display:inline-flex;align-items:center;min-height:44px}
+.info .it{gap:2px}
 
 /* contact dropdown */
 .contact{position:relative}
@@ -450,6 +470,13 @@ $('#form').addEventListener('submit', e => {
 $('#again').addEventListener('click', () => { $('#done').hidden = true; $('#form').style.display = 'flex'; });
 render();
 
+
+// phone call bar: show once the hero buttons are off screen
+const heroRow = document.querySelector('.hero .row'), mob = document.querySelector('.mob');
+if (heroRow && mob && 'IntersectionObserver' in window) {
+  const mobObs = new IntersectionObserver(es => { for (const e of es) mob.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < 0); });
+  mobObs.observe(heroRow);
+} else if (mob) mob.classList.add('on');
 // neon intro
 const intro = document.getElementById('intro');
 const reveal = () => { document.body.classList.add('ready'); if (!intro || intro.classList.contains('hide')) return;
